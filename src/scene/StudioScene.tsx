@@ -52,7 +52,7 @@ function Diagnostics() {
       snapshot: () => ({
         frames, calls: gl.info.render.calls, triangles: gl.info.render.triangles,
         geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0,
-        camera: camera.position.toArray(), zoom: camera.userData.studio, materials: scene.getObjectByName('Handheld')?.userData.materials, assembly: scene.getObjectByName('Handheld')?.userData.assembly, game: scene.getObjectByName('Handheld')?.userData.game, dpr: gl.getPixelRatio(),
+        camera: camera.position.toArray(), zoom: camera.userData.studio, materials: scene.getObjectByName('Handheld')?.userData.materials, assembly: scene.getObjectByName('Handheld')?.userData.assembly, game: scene.getObjectByName('Handheld')?.userData.game, nudge: scene.getObjectByName('Handheld')?.userData.nudge ?? 0, dpr: gl.getPixelRatio(),
         renderer: gl.getContext().getParameter(gl.getContext().RENDERER) as string,
       }),
       beginMeasure: () => { measuring = true; previous = 0; intervals = []; },

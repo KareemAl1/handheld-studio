@@ -145,6 +145,43 @@ export function ConsoleModel({ config, assembly, progress, onReady, onAssemblyRe
     } else invalidate();
   });
 
+  // In play, changing lanes knocks the whole console a little in that
+  // direction and it springs back, like a thumb pushing on a real one.
+  const nudge = useRef({ value: 0, velocity: 0, active: false });
+  useEffect(() => {
+    if (!playing || reduced) return;
+    const state = nudge.current;
+    const { instance } = owned;
+    const home = { roll: instance.rotation.z, x: instance.position.x };
+    let lane = game.getSnapshot().lane;
+    const unsubscribe = game.subscribe(() => {
+      const next = game.getSnapshot().lane;
+      if (next !== lane) { state.velocity += Math.sign(next - lane) * 1.5; state.active = true; invalidate(); }
+      lane = next;
+    });
+    instance.userData.nudgeHome = home;
+    return () => {
+      unsubscribe();
+      state.value = 0; state.velocity = 0; state.active = false;
+      instance.rotation.z = home.roll; instance.position.x = home.x;
+      invalidate();
+    };
+  }, [playing, reduced, game, owned, invalidate]);
+  useFrame((_, delta) => {
+    const state = nudge.current;
+    if (!state.active) return;
+    const home = owned.instance.userData.nudgeHome as { roll: number; x: number } | undefined;
+    if (!home) return;
+    const step = Math.min(delta, 0.033);
+    state.velocity += (-240 * state.value - 16 * state.velocity) * step;
+    state.value += state.velocity * step;
+    if (Math.abs(state.value) < 0.0004 && Math.abs(state.velocity) < 0.004) { state.value = 0; state.velocity = 0; state.active = false; }
+    owned.instance.rotation.z = home.roll - state.value * 0.45;
+    owned.instance.position.x = home.x + state.value * 0.35;
+    owned.instance.userData.nudge = state.value;
+    invalidate();
+  });
+
   useEffect(() => { onReady(); }, [onReady]);
   useEffect(() => () => {
     owned.materials.forEach((material) => material.dispose());
