@@ -82,6 +82,12 @@ export default function App() {
       document.querySelector('.viewer')?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }, [playing, gameSummary.phase]);
+  // On phones, a short buzz when a run ends so a crash is felt as well as seen.
+  useEffect(() => {
+    if (!playing || gameSummary.phase !== 'over') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(gameSummary.newBest ? [30, 60, 30] : 60);
+  }, [playing, gameSummary.phase, gameSummary.newBest]);
   useEffect(() => {
     if (!playing) return;
     const key = (event: KeyboardEvent) => {
