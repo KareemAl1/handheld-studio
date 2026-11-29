@@ -10,6 +10,7 @@ import { GameSession } from './game/session';
 import { useGameLoop } from './game/useGameLoop';
 import { GamePanel } from './components/GamePanel';
 import { getInitialBuild } from './config/persistence';
+import { documentTitle, faviconHref } from './config/favicon';
 import { BuildActions } from './components/BuildActions';
 import type { ExportImage } from './scene/ExportBridge';
 
@@ -27,6 +28,12 @@ export default function App() {
   const [currentConfig, dispatch] = useReducer(configReducer, initialBuild.config);
   // A hot refresh can preserve an older schema in React's in-memory state.
   const config = useMemo(() => validateConfig(currentConfig) ?? DEFAULT_CONFIG, [currentConfig]);
+  // The browser tab wears your build: its icon takes your colors and its title names the shell.
+  useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon) icon.href = faviconHref(config);
+    document.title = documentTitle(config);
+  }, [config]);
   const [view, setView] = useState<ViewRequest>({ name: 'studio', revision: 0 });
   const [activeView, setActiveView] = useState<ViewName | null>('studio');
   const [attempt, setAttempt] = useState(0);

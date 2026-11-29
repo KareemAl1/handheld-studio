@@ -12,6 +12,7 @@ A 3D game console you can customize, take apart and actually play. I modeled the
 - **Inspect it.** Drag to rotate, pinch or scroll to zoom, or jump to the Studio, Front and Back cameras.
 - **Take it apart.** A slider explodes the console into five layers: front shell, controls, display, board and rear shell.
 - **Play Signal Run.** A small collect-and-dodge game I wrote that renders onto the console's own screen. It keeps your best score and works with the keyboard or touch.
+- **The tab wears your build.** The browser tab icon is redrawn in your shell and button colors, and the title names your shell.
 - **Save and share.** Save a build in the browser, share it as a link, or export a 1600 × 1200 product image.
 
 | Exploded view | Signal Run | Phone |
