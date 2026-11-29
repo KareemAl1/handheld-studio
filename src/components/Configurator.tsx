@@ -1,9 +1,9 @@
 import { BUTTONS, FINISHES, SHELLS } from '../config/config';
 import type { ButtonColor, Configuration, Finish, ShellColor } from '../config/config';
 
-type Props = { config: Configuration; onShell: (shell: ShellColor) => void; onButtons: (buttons: ButtonColor) => void; onFinish: (finish: Finish) => void; onReset: () => void };
+type Props = { config: Configuration; onShell: (shell: ShellColor) => void; onButtons: (buttons: ButtonColor) => void; onFinish: (finish: Finish) => void; onReset: () => void; onSurprise: () => void };
 
-export function Configurator({ config, onShell, onButtons, onFinish, onReset }: Props) {
+export function Configurator({ config, onShell, onButtons, onFinish, onReset, onSurprise }: Props) {
   const selected = SHELLS.find((shell) => shell.id === config.shell)!;
   return <aside className="configurator" aria-label="Customize your handheld">
     <div className="config-heading"><span className="eyebrow">PERSONAL EDITION</span><span className="edition-mark">001</span></div>
@@ -46,9 +46,14 @@ export function Configurator({ config, onShell, onButtons, onFinish, onReset }: 
     </fieldset>
     <div className="build-footer">
       <span className="build-code">HS01 / {selected.id.toUpperCase()}</span>
+      <div className="build-tools">
+      <button className="reset-build surprise-build" onClick={onSurprise} title="Pick a random build">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" /><circle cx="7.5" cy="7.5" r="1.1" /><circle cx="12.5" cy="12.5" r="1.1" /><circle cx="12.5" cy="7.5" r="1.1" /><circle cx="7.5" cy="12.5" r="1.1" /></svg>Surprise me
+      </button>
       <button className="reset-build" onClick={onReset}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a6 6 0 1 1-1 5M4 3v4h4" /></svg>Reset build
       </button>
+      </div>
     </div>
   </aside>;
 }

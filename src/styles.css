@@ -544,6 +544,13 @@ button:disabled {
   color:var(--orange);
 }
 
+/* Surprise me sits next to Reset; the die gives a quarter turn when pressed. */
+.build-tools { display:flex; gap:14px; margin-left:auto; }
+.surprise-build svg { fill:none; stroke:currentColor; transition:transform .35s cubic-bezier(.2,1.4,.4,1); }
+.surprise-build svg circle { fill:currentColor; stroke:none; }
+.surprise-build:active svg { transform:rotate(90deg) scale(.9); transition-duration:.12s; }
+@media (prefers-reduced-motion: reduce) { .surprise-build svg, .surprise-build:active svg { transition:none; transform:none; } }
+
 .workbench-caption {
   display:flex;
   justify-content:space-between;

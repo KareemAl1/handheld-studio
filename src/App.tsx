@@ -3,7 +3,7 @@ import { Configurator } from './components/Configurator';
 import { SceneBoundary } from './components/SceneBoundary';
 import { DetailViews } from './components/DetailViews';
 import type { AssemblyPart } from './scene/assembly';
-import { configReducer, DEFAULT_CONFIG, isShellColor, validateConfig } from './config/config';
+import { configReducer, DEFAULT_CONFIG, isShellColor, surpriseConfig, validateConfig } from './config/config';
 import type { ShellColor } from './config/config';
 import type { CameraCommand, ViewName, ViewRequest } from './scene/CameraControls';
 import { GameSession } from './game/session';
@@ -174,7 +174,7 @@ export default function App() {
           <div className="play-launch"><div><span className="eyebrow">MADE FOR A LITTLE PLAY</span><p>An original game. Right on your handheld.</p></div><button onClick={enterPlay} disabled={!ready}>Play Signal Run <span aria-hidden="true">↗</span></button></div></>}
           {playing && <GamePanel session={game} summary={gameSummary} ready={playReady} onExit={exitPlay} />}
         </section>
-        <div id="customize"><Configurator config={config} onShell={selectShell} onButtons={(buttons) => dispatch({ type: 'select-buttons', buttons })} onFinish={(finish) => dispatch({ type: 'select-finish', finish })} onReset={resetBuild} /></div>
+        <div id="customize"><Configurator config={config} onShell={selectShell} onButtons={(buttons) => dispatch({ type: 'select-buttons', buttons })} onFinish={(finish) => dispatch({ type: 'select-finish', finish })} onReset={resetBuild} onSurprise={() => dispatch({ type: 'restore', value: surpriseConfig(config) })} /></div>
       </div>
       <div className="workbench-caption"><span><span className="caption-symbol" aria-hidden="true">↳</span> Designed to be held. Made to be personal.</span><span>ORIGINAL HARDWARE CONCEPT / HS–01</span></div>
       <BuildActions config={config} initialMessage={initialBuild.message} onRestore={value => dispatch({type:'restore',value})} exporter={exporter} />

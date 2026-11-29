@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUTTONS, DEFAULT_CONFIG, FINISHES, SHELLS, configReducer, deserializeConfig, serializeConfig, validateConfig } from './config';
+import { ALL_BUILDS, BUTTONS, DEFAULT_CONFIG, FINISHES, SHELLS, configReducer, surpriseConfig, deserializeConfig, serializeConfig, validateConfig } from './config';
 import type { ButtonColor, Configuration, Finish, ShellColor } from './config';
 
 const combinations: Configuration[] = SHELLS.flatMap(({ id: shell }) => BUTTONS.flatMap(({ id: buttons }) =>
@@ -131,5 +131,31 @@ describe('configuration transitions', () => {
     expect(configReducer(state, { type: 'restore', value: { version: 1, shell: 'ember' } })).toEqual({
       version: 2, shell: 'ember', buttons: 'charcoal', finish: 'solid',
     });
+  });
+});
+
+describe('surpriseConfig', () => {
+  it('knows all 18 builds and every one is valid', () => {
+    expect(ALL_BUILDS).toHaveLength(18);
+    for (const build of ALL_BUILDS) expect(validateConfig(build)).toEqual(build);
+  });
+
+  it('never hands back the build you already have', () => {
+    for (const current of ALL_BUILDS) {
+      for (const roll of [0, 0.25, 0.5, 0.75, 0.999999]) {
+        const next = surpriseConfig(current, () => roll);
+        expect(next).not.toEqual(current);
+        expect(validateConfig(next)).toEqual(next);
+      }
+    }
+  });
+
+  it('can reach every other build', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 17; i++) {
+      const next = surpriseConfig(DEFAULT_CONFIG, () => (i + 0.5) / 17);
+      seen.add(serializeConfig(next));
+    }
+    expect(seen.size).toBe(17);
   });
 });

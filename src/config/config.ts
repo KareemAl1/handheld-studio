@@ -88,3 +88,17 @@ export function configReducer(state: Configuration, action: ConfigAction): Confi
       return DEFAULT_CONFIG;
   }
 }
+
+/** Every build the configurator can make: 3 shells x 3 button colors x 2 materials. */
+export const ALL_BUILDS: readonly Configuration[] = SHELLS.flatMap((shell) => BUTTONS.flatMap((buttons) => FINISHES.map((finish) =>
+  Object.freeze({ version: 2 as const, shell: shell.id, buttons: buttons.id, finish: finish.id }))));
+
+/**
+ * A random build that differs from the current one, so pressing Surprise me always changes something.
+ * `random` is injectable so tests can pin the choice.
+ */
+export function surpriseConfig(current: Configuration, random: () => number = Math.random): Configuration {
+  const others = ALL_BUILDS.filter((build) => build.shell !== current.shell || build.buttons !== current.buttons || build.finish !== current.finish);
+  const index = Math.min(others.length - 1, Math.floor(random() * others.length));
+  return others[index];
+}
