@@ -3,8 +3,9 @@ import { Configurator } from './components/Configurator';
 import { SceneBoundary } from './components/SceneBoundary';
 import { DetailViews } from './components/DetailViews';
 import type { AssemblyPart } from './scene/assembly';
-import { configReducer, DEFAULT_CONFIG, isShellColor, surpriseConfig, validateConfig } from './config/config';
-import type { ShellColor } from './config/config';
+import { DEFAULT_CONFIG, isShellColor, surpriseConfig, validateConfig } from './config/config';
+import type { ConfigAction, ShellColor } from './config/config';
+import { createHistory, historyReducer } from './config/history';
 import type { CameraCommand, ViewName, ViewRequest } from './scene/CameraControls';
 import { GameSession } from './game/session';
 import { useGameLoop } from './game/useGameLoop';
@@ -25,7 +26,11 @@ const VIEWS: { id: ViewName; label: string }[] = [
 
 export default function App() {
   const [initialBuild] = useState(() => getInitialBuild(window.location.search, () => window.localStorage));
-  const [currentConfig, dispatch] = useReducer(configReducer, initialBuild.config);
+  const [history, dispatchHistory] = useReducer(historyReducer, initialBuild.config, createHistory);
+  const currentConfig = history.present;
+  const dispatch = useCallback((action: ConfigAction) => dispatchHistory({ type: 'apply', action }), []);
+  const canUndo = history.past.length > 0;
+  const undo = useCallback(() => dispatchHistory({ type: 'undo' }), []);
   // A hot refresh can preserve an older schema in React's in-memory state.
   const config = useMemo(() => validateConfig(currentConfig) ?? DEFAULT_CONFIG, [currentConfig]);
   // The browser tab wears your build: its icon takes your colors and its title names the shell.
@@ -116,6 +121,20 @@ export default function App() {
     return () => window.removeEventListener('keydown',key);
   }, [playing, playReady, game, exitPlay]);
 
+  // Ctrl+Z or Cmd+Z steps the build back, except while playing or typing.
+  useEffect(() => {
+    if (playing) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+      const target = event.target as HTMLElement;
+      if (target.closest('textarea,[contenteditable=true],input:not([type=radio]):not([type=range])')) return;
+      event.preventDefault();
+      undo();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [playing, undo]);
+
   useEffect(() => {
     const context = document.modelContext;
     if (!context?.registerTool) return;
@@ -181,7 +200,7 @@ export default function App() {
           <div className="play-launch"><div><span className="eyebrow">MADE FOR A LITTLE PLAY</span><p>An original game. Right on your handheld.</p></div><button onClick={enterPlay} disabled={!ready}>Play Signal Run <span aria-hidden="true">↗</span></button></div></>}
           {playing && <GamePanel session={game} summary={gameSummary} ready={playReady} onExit={exitPlay} />}
         </section>
-        <div id="customize"><Configurator config={config} onShell={selectShell} onButtons={(buttons) => dispatch({ type: 'select-buttons', buttons })} onFinish={(finish) => dispatch({ type: 'select-finish', finish })} onReset={resetBuild} onSurprise={() => dispatch({ type: 'restore', value: surpriseConfig(config) })} /></div>
+        <div id="customize"><Configurator config={config} onShell={selectShell} onButtons={(buttons) => dispatch({ type: 'select-buttons', buttons })} onFinish={(finish) => dispatch({ type: 'select-finish', finish })} onReset={resetBuild} onSurprise={() => dispatch({ type: 'restore', value: surpriseConfig(config) })} onUndo={undo} canUndo={canUndo} /></div>
       </div>
       <div className="workbench-caption"><span><span className="caption-symbol" aria-hidden="true">↳</span> Designed to be held. Made to be personal.</span><span>ORIGINAL HARDWARE CONCEPT / HS–01</span></div>
       <BuildActions config={config} initialMessage={initialBuild.message} onRestore={value => dispatch({type:'restore',value})} exporter={exporter} />

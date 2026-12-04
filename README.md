@@ -8,7 +8,7 @@ A 3D game console you can customize, take apart and actually play. I modeled the
 
 ## What you can do
 
-- **Make it yours.** Three shell colors, three button colors and solid or translucent plastic, 18 builds in all. Surprise me rolls a random build that's always different from the one you have.
+- **Make it yours.** Three shell colors, three button colors and solid or translucent plastic, 18 builds in all. Surprise me rolls a random build that's always different from the one you have, and Undo (or Ctrl/Cmd + Z) walks back through your last 20 changes.
 - **Inspect it.** Drag to rotate, pinch or scroll to zoom, or jump to the Studio, Front and Back cameras.
 - **Take it apart.** A slider explodes the console into five layers: front shell, controls, display, board and rear shell.
 - **Play Signal Run.** A small collect-and-dodge game I wrote that renders onto the console's own screen. It keeps your best score and works with the keyboard or touch.

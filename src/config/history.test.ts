@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_CONFIG } from './config';
+import { createHistory, HISTORY_LIMIT, historyReducer } from './history';
+
+describe('build history', () => {
+  it('steps back through real changes in order', () => {
+    let state = createHistory(DEFAULT_CONFIG);
+    state = historyReducer(state, { type: 'apply', action: { type: 'select-shell', shell: 'ember' } });
+    state = historyReducer(state, { type: 'apply', action: { type: 'select-buttons', buttons: 'signal' } });
+    expect(state.present).toMatchObject({ shell: 'ember', buttons: 'signal' });
+    state = historyReducer(state, { type: 'undo' });
+    expect(state.present).toMatchObject({ shell: 'ember', buttons: 'charcoal' });
+    state = historyReducer(state, { type: 'undo' });
+    expect(state.present).toEqual(DEFAULT_CONFIG);
+    expect(historyReducer(state, { type: 'undo' })).toBe(state);
+  });
+
+  it('brings back the whole build after a reset or a restore', () => {
+    let state = createHistory({ version: 2, shell: 'graphite', buttons: 'ivory', finish: 'translucent' });
+    state = historyReducer(state, { type: 'apply', action: { type: 'reset' } });
+    expect(state.present).toEqual(DEFAULT_CONFIG);
+    state = historyReducer(state, { type: 'undo' });
+    expect(state.present).toEqual({ version: 2, shell: 'graphite', buttons: 'ivory', finish: 'translucent' });
+  });
+
+  it('ignores picks that change nothing and invalid restores', () => {
+    const state = createHistory(DEFAULT_CONFIG);
+    expect(historyReducer(state, { type: 'apply', action: { type: 'select-shell', shell: 'chalk' } })).toBe(state);
+    expect(historyReducer(state, { type: 'apply', action: { type: 'restore', value: { nope: true } } })).toBe(state);
+    expect(historyReducer(state, { type: 'apply', action: { type: 'reset' } })).toBe(state);
+  });
+
+  it(`keeps only the last ${HISTORY_LIMIT} builds`, () => {
+    let state = createHistory(DEFAULT_CONFIG);
+    for (let i = 0; i < HISTORY_LIMIT + 5; i++) {
+      state = historyReducer(state, { type: 'apply', action: { type: 'select-shell', shell: i % 2 ? 'chalk' : 'ember' } });
+    }
+    expect(state.past).toHaveLength(HISTORY_LIMIT);
+  });
+});

@@ -550,6 +550,10 @@ button:disabled {
 .surprise-build svg circle { fill:currentColor; stroke:none; }
 .surprise-build:active svg { transform:rotate(90deg) scale(.9); transition-duration:.12s; }
 @media (prefers-reduced-motion: reduce) { .surprise-build svg, .surprise-build:active svg { transition:none; transform:none; } }
+/* Undo goes quiet until there is something to take back. */
+.undo-build svg { fill:none; stroke:currentColor; }
+.undo-build:disabled { opacity:.38; cursor:default; }
+.undo-build:disabled:hover { color:inherit; }
 
 .workbench-caption {
   display:flex;
