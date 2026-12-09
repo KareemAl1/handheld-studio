@@ -37,4 +37,21 @@ describe('build history', () => {
     }
     expect(state.past).toHaveLength(HISTORY_LIMIT);
   });
+
+  it('redoes what Undo stepped back from until a new change is made', () => {
+    let state = createHistory(DEFAULT_CONFIG);
+    state = historyReducer(state, { type: 'apply', action: { type: 'select-shell', shell: 'ember' } });
+    state = historyReducer(state, { type: 'apply', action: { type: 'select-finish', finish: 'translucent' } });
+    state = historyReducer(state, { type: 'undo' });
+    state = historyReducer(state, { type: 'undo' });
+    expect(state.present).toEqual(DEFAULT_CONFIG);
+    state = historyReducer(state, { type: 'redo' });
+    expect(state.present).toMatchObject({ shell: 'ember', finish: DEFAULT_CONFIG.finish });
+    state = historyReducer(state, { type: 'redo' });
+    expect(state.present).toMatchObject({ shell: 'ember', finish: 'translucent' });
+    expect(historyReducer(state, { type: 'redo' })).toBe(state);
+    state = historyReducer(state, { type: 'undo' });
+    state = historyReducer(state, { type: 'apply', action: { type: 'select-buttons', buttons: 'signal' } });
+    expect(state.future).toHaveLength(0);
+  });
 });
