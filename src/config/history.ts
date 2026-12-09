@@ -1,4 +1,4 @@
-import { configReducer } from './config';
+import { BUTTONS, configReducer, FINISHES, SHELLS } from './config';
 import type { ConfigAction, Configuration } from './config';
 
 /** How many earlier builds Undo can walk back through. */
@@ -33,4 +33,16 @@ export function historyReducer(state: BuildHistory, action: HistoryAction): Buil
 
 function sameBuild(a: Configuration, b: Configuration) {
   return a.shell === b.shell && a.buttons === b.buttons && a.finish === b.finish;
+}
+
+/**
+ * Names what a step would change, so the Undo and Redo buttons can say
+ * "Undo: shell Chalk" instead of a bare "Undo".
+ */
+export function describeStep(from: Configuration, to: Configuration): string {
+  const parts: string[] = [];
+  if (from.shell !== to.shell) parts.push(`shell ${SHELLS.find((s) => s.id === to.shell)!.name}`);
+  if (from.buttons !== to.buttons) parts.push(`buttons ${BUTTONS.find((b) => b.id === to.buttons)!.name}`);
+  if (from.finish !== to.finish) parts.push(`finish ${FINISHES.find((f) => f.id === to.finish)!.name}`);
+  return parts.length > 1 ? 'whole build' : parts[0] ?? '';
 }

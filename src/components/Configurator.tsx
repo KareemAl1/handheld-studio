@@ -1,9 +1,9 @@
 import { BUTTONS, FINISHES, SHELLS } from '../config/config';
 import type { ButtonColor, Configuration, Finish, ShellColor } from '../config/config';
 
-type Props = { config: Configuration; onShell: (shell: ShellColor) => void; onButtons: (buttons: ButtonColor) => void; onFinish: (finish: Finish) => void; onReset: () => void; onSurprise: () => void; onUndo: () => void; canUndo: boolean; onRedo: () => void; canRedo: boolean };
+type Props = { config: Configuration; onShell: (shell: ShellColor) => void; onButtons: (buttons: ButtonColor) => void; onFinish: (finish: Finish) => void; onReset: () => void; onSurprise: () => void; onUndo: () => void; canUndo: boolean; onRedo: () => void; canRedo: boolean; undoLabel?: string; redoLabel?: string };
 
-export function Configurator({ config, onShell, onButtons, onFinish, onReset, onSurprise, onUndo, canUndo, onRedo, canRedo }: Props) {
+export function Configurator({ config, onShell, onButtons, onFinish, onReset, onSurprise, onUndo, canUndo, onRedo, canRedo, undoLabel = '', redoLabel = '' }: Props) {
   const selected = SHELLS.find((shell) => shell.id === config.shell)!;
   return <aside className="configurator" aria-label="Customize your handheld">
     <div className="config-heading"><span className="eyebrow">PERSONAL EDITION</span><span className="edition-mark">001</span></div>
@@ -47,10 +47,10 @@ export function Configurator({ config, onShell, onButtons, onFinish, onReset, on
     <div className="build-footer">
       <span className="build-code">HS01 / {selected.id.toUpperCase()}</span>
       <div className="build-tools">
-      <button className="reset-build undo-build" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" title="Undo the last change (Ctrl or Cmd + Z)">
+      <button className="reset-build undo-build" onClick={onUndo} disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" aria-label={undoLabel ? `Undo, ${undoLabel}` : 'Undo'} title={undoLabel ? `Undo: ${undoLabel} (Ctrl or Cmd + Z)` : 'Undo the last change (Ctrl or Cmd + Z)'}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h8a4 4 0 0 1 0 8h-2" /></svg>Undo
       </button>
-      <button className="reset-build undo-build redo-build" onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title="Redo (Shift + Ctrl or Cmd + Z)">
+      <button className="reset-build undo-build redo-build" onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" aria-label={redoLabel ? `Redo, ${redoLabel}` : 'Redo'} title={redoLabel ? `Redo: ${redoLabel} (Shift + Ctrl or Cmd + Z)` : 'Redo (Shift + Ctrl or Cmd + Z)'}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l4 4-4 4M16 9H8a4 4 0 0 0 0 8h2" /></svg>Redo
       </button>
       <button className="reset-build surprise-build" onClick={onSurprise} title="Pick a random build">

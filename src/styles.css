@@ -545,7 +545,8 @@ button:disabled {
 }
 
 /* Surprise me sits next to Reset; the die gives a quarter turn when pressed. */
-.build-tools { display:flex; gap:14px; margin-left:auto; }
+.build-tools { display:grid; grid-template-columns:repeat(2,max-content); justify-content:end; gap:0 18px; margin-left:auto; }
+.build-tools .reset-build { white-space:nowrap; }
 .surprise-build svg { fill:none; stroke:currentColor; transition:transform .35s cubic-bezier(.2,1.4,.4,1); }
 .surprise-build svg circle { fill:currentColor; stroke:none; }
 .surprise-build:active svg { transform:rotate(90deg) scale(.9); transition-duration:.12s; }
@@ -1300,3 +1301,4 @@ button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
 }
 @keyframes glyph-pop { from { transform:scale(.3) rotate(-25deg); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes feedback-in { from { opacity:0; transform:translateY(6px); filter:blur(4px); } to { opacity:1; transform:none; filter:none; } }
+/* Undo and Redo sit on the first row, Surprise me and Reset below them. */

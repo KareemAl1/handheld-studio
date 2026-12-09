@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from './config';
-import { createHistory, HISTORY_LIMIT, historyReducer } from './history';
+import { createHistory, describeStep, HISTORY_LIMIT, historyReducer } from './history';
 
 describe('build history', () => {
   it('steps back through real changes in order', () => {
@@ -53,5 +53,12 @@ describe('build history', () => {
     state = historyReducer(state, { type: 'undo' });
     state = historyReducer(state, { type: 'apply', action: { type: 'select-buttons', buttons: 'signal' } });
     expect(state.future).toHaveLength(0);
+  });
+
+  it('names the part a step changes', () => {
+    expect(describeStep(DEFAULT_CONFIG, { ...DEFAULT_CONFIG, shell: 'ember' })).toBe('shell Ember');
+    expect(describeStep(DEFAULT_CONFIG, { ...DEFAULT_CONFIG, finish: 'translucent' })).toBe('finish Translucent');
+    expect(describeStep(DEFAULT_CONFIG, { ...DEFAULT_CONFIG, shell: 'graphite', buttons: 'ivory' })).toBe('whole build');
+    expect(describeStep(DEFAULT_CONFIG, DEFAULT_CONFIG)).toBe('');
   });
 });

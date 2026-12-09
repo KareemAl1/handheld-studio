@@ -5,7 +5,7 @@ import { DetailViews } from './components/DetailViews';
 import type { AssemblyPart } from './scene/assembly';
 import { DEFAULT_CONFIG, isShellColor, surpriseConfig, validateConfig } from './config/config';
 import type { ConfigAction, ShellColor } from './config/config';
-import { createHistory, historyReducer } from './config/history';
+import { createHistory, describeStep, historyReducer } from './config/history';
 import type { CameraCommand, ViewName, ViewRequest } from './scene/CameraControls';
 import { GameSession } from './game/session';
 import { useGameLoop } from './game/useGameLoop';
@@ -33,6 +33,8 @@ export default function App() {
   const undo = useCallback(() => dispatchHistory({ type: 'undo' }), []);
   const canRedo = history.future.length > 0;
   const redo = useCallback(() => dispatchHistory({ type: 'redo' }), []);
+  const undoLabel = canUndo ? describeStep(history.present, history.past[history.past.length - 1]) : '';
+  const redoLabel = canRedo ? describeStep(history.present, history.future[0]) : '';
   // A hot refresh can preserve an older schema in React's in-memory state.
   const config = useMemo(() => validateConfig(currentConfig) ?? DEFAULT_CONFIG, [currentConfig]);
   // The browser tab wears your build: its icon takes your colors and its title names the shell.
@@ -207,7 +209,7 @@ export default function App() {
           <div className="play-launch"><div><span className="eyebrow">MADE FOR A LITTLE PLAY</span><p>An original game. Right on your handheld.</p></div><button onClick={enterPlay} disabled={!ready}>Play Signal Run <span aria-hidden="true">↗</span></button></div></>}
           {playing && <GamePanel session={game} summary={gameSummary} ready={playReady} onExit={exitPlay} />}
         </section>
-        <div id="customize"><Configurator config={config} onShell={selectShell} onButtons={(buttons) => dispatch({ type: 'select-buttons', buttons })} onFinish={(finish) => dispatch({ type: 'select-finish', finish })} onReset={resetBuild} onSurprise={() => dispatch({ type: 'restore', value: surpriseConfig(config) })} onUndo={undo} canUndo={canUndo} onRedo={redo} canRedo={canRedo} /></div>
+        <div id="customize"><Configurator config={config} onShell={selectShell} onButtons={(buttons) => dispatch({ type: 'select-buttons', buttons })} onFinish={(finish) => dispatch({ type: 'select-finish', finish })} onReset={resetBuild} onSurprise={() => dispatch({ type: 'restore', value: surpriseConfig(config) })} onUndo={undo} canUndo={canUndo} onRedo={redo} canRedo={canRedo} undoLabel={undoLabel} redoLabel={redoLabel} /></div>
       </div>
       <div className="workbench-caption"><span><span className="caption-symbol" aria-hidden="true">↳</span> Designed to be held. Made to be personal.</span><span>ORIGINAL HARDWARE CONCEPT / HS–01</span></div>
       <BuildActions config={config} initialMessage={initialBuild.message} onRestore={value => dispatch({type:'restore',value})} exporter={exporter} />
