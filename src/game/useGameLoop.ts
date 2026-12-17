@@ -6,9 +6,16 @@ export function useGameLoop(session: GameSession, playing: boolean) {
   useEffect(() => {
     if (!playing) return;
     const pause = () => { if (document.hidden) session.dispatch({ type: 'pause' }); };
+    // Switching to another window keeps the tab visible, so a run would carry on
+    // unseen and crash. Losing focus pauses it too; Enter or the button resumes.
+    const pauseOnBlur = () => session.dispatch({ type: 'pause' });
     document.addEventListener('visibilitychange', pause);
+    window.addEventListener('blur', pauseOnBlur);
     pause();
-    return () => document.removeEventListener('visibilitychange', pause);
+    return () => {
+      document.removeEventListener('visibilitychange', pause);
+      window.removeEventListener('blur', pauseOnBlur);
+    };
   }, [playing, session]);
   useEffect(() => {
     if (!playing || summary.phase !== 'running') return;
