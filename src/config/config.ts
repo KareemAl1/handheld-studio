@@ -50,6 +50,11 @@ export function validateConfig(value: unknown): Configuration | null {
   return { version: 2, shell: record.shell, buttons: record.buttons, finish: record.finish };
 }
 
+/** True when two builds look the same: shell, buttons and finish all match. */
+export function sameBuild(a: Configuration, b: Configuration): boolean {
+  return a.shell === b.shell && a.buttons === b.buttons && a.finish === b.finish;
+}
+
 export function serializeConfig(config: Configuration): string {
   const valid = validateConfig(config);
   if (!valid) throw new TypeError('Invalid handheld configuration');

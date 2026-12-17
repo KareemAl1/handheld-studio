@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, deserializeConfig, serializeConfig, validateConfig } from './config';
+import { DEFAULT_CONFIG, deserializeConfig, sameBuild, serializeConfig, validateConfig } from './config';
 import type { Configuration } from './config';
 
 export const SAVED_BUILD_KEY = 'handheld-studio.saved-build';
@@ -79,4 +79,15 @@ export function makeShareUrl(config: Configuration, currentHref: string): string
   url.search = serializeConfig(config);
   url.hash = '';
   return url.href;
+}
+
+export type SaveState = 'none' | 'saved' | 'changed';
+
+/**
+ * How the build on screen relates to the one kept in this browser: nothing kept yet,
+ * the same build, or a build that has changed since the last save.
+ */
+export function saveState(current: Configuration, saved: Configuration | null): SaveState {
+  if (!saved) return 'none';
+  return sameBuild(current, saved) ? 'saved' : 'changed';
 }

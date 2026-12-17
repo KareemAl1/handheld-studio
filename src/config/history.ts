@@ -1,4 +1,4 @@
-import { BUTTONS, configReducer, FINISHES, SHELLS } from './config';
+import { BUTTONS, configReducer, FINISHES, sameBuild, SHELLS } from './config';
 import type { ConfigAction, Configuration } from './config';
 
 /** How many earlier builds Undo can walk back through. */
@@ -29,10 +29,6 @@ export function historyReducer(state: BuildHistory, action: HistoryAction): Buil
   if (sameBuild(next, state.present)) return state;
   // A fresh change starts a new branch, so the old redo steps no longer apply.
   return { present: next, past: [...state.past, state.present].slice(-HISTORY_LIMIT), future: [] };
-}
-
-function sameBuild(a: Configuration, b: Configuration) {
-  return a.shell === b.shell && a.buttons === b.buttons && a.finish === b.finish;
 }
 
 /**

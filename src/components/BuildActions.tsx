@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Configuration } from '../config/config';
 import { serializeConfig } from '../config/config';
-import { makeShareUrl, readSavedBuild, writeSavedBuild } from '../config/persistence';
+import { makeShareUrl, readSavedBuild, SAVED_BUILD_KEY, saveState, writeSavedBuild } from '../config/persistence';
 import type { ExportImage } from '../scene/ExportBridge';
+
+// The build kept in this browser, so the panel can say whether the one on screen is saved.
+function readKept(): Configuration | null {
+  const result = readSavedBuild(() => window.localStorage);
+  return result.status === 'saved' ? result.config : null;
+}
 
 export function BuildActions({ config, initialMessage, onRestore, exporter }: {
   config: Configuration; initialMessage?: string; onRestore: (config: Configuration) => void; exporter: ExportImage | null;
@@ -10,6 +16,15 @@ export function BuildActions({ config, initialMessage, onRestore, exporter }: {
   const [message, setMessage] = useState(initialMessage ?? 'Save one build in this browser, or share your exact colors.');
   const [shared, setShared] = useState<{ encoded: string; url: string } | null>(null);
   const linkInput = useRef<HTMLInputElement>(null);
+  const [kept, setKept] = useState<Configuration | null>(readKept);
+  useEffect(() => {
+    // Another tab can save over it; keep this one honest.
+    const sync = (event: StorageEvent) => { if (event.key === null || event.key === SAVED_BUILD_KEY) setKept(readKept()); };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+  const state = saveState(config, kept);
+  const stateText = { none: 'Not saved in this browser yet.', saved: 'This build is saved in this browser.', changed: 'Changed since your last save.' }[state];
   const [exporting, setExporting] = useState(false);
   // Which button just worked. Its arrow trades places with a check for a beat.
   const [done, setDone] = useState<{ id: string; tick: number } | null>(null);
@@ -31,12 +46,12 @@ export function BuildActions({ config, initialMessage, onRestore, exporter }: {
   };
   const save = () => {
     const result = writeSavedBuild(config, () => window.localStorage);
-    if (result.status === 'saved') { clearSharedQuery(); setMessage('Build saved in this browser.'); flash('save'); }
+    if (result.status === 'saved') { setKept(result.config); clearSharedQuery(); setMessage('Build saved in this browser.'); flash('save'); }
     else setMessage(result.message);
   };
   const restore = () => {
     const result = readSavedBuild(() => window.localStorage);
-    if (result.status === 'saved') { onRestore(result.config); clearSharedQuery(); setMessage('Saved build restored.'); flash('restore'); }
+    if (result.status === 'saved') { setKept(result.config); onRestore(result.config); clearSharedQuery(); setMessage('Saved build restored.'); flash('restore'); }
     else setMessage(result.status === 'empty' ? 'No saved build yet. Choose your colors, then Save build.' : result.message);
   };
   const share = async () => {
@@ -68,7 +83,8 @@ export function BuildActions({ config, initialMessage, onRestore, exporter }: {
   };
   return <section className="build-actions" aria-label="Keep and share your build">
     <div className="build-actions-heading"><div><span className="eyebrow">YOUR PERSONAL EDITION</span><h2>Keep this one<span>.</span></h2></div><p>Your colors. Ready for another day.</p></div>
-    <div className="build-action-buttons"><button onClick={save}>Save build {glyph('save', '↓')}</button><button onClick={restore}>Restore saved {glyph('restore', '↶')}</button><button onClick={() => void share()}>Copy share link {glyph('share', '↗')}</button><button onClick={() => void exportPng()} disabled={!exporter || exporting}>{exporting ? 'Rendering PNG…' : 'Export PNG'} {glyph('export', '↓')}</button></div>
+    <div className="build-action-buttons"><button onClick={save} aria-describedby="save-state">Save build {glyph('save', '↓')}</button><button onClick={restore}>Restore saved {glyph('restore', '↶')}</button><button onClick={() => void share()}>Copy share link {glyph('share', '↗')}</button><button onClick={() => void exportPng()} disabled={!exporter || exporting}>{exporting ? 'Rendering PNG…' : 'Export PNG'} {glyph('export', '↓')}</button></div>
+    <p className="save-state" id="save-state" data-state={state} data-testid="save-state">{stateText}</p>
     <p className="build-feedback" role="status" aria-live="polite" data-testid="build-feedback"><span key={message} className="build-feedback__text">{message}</span></p>
     {download?.encoded === serializeConfig(config) && <a className="download-png" href={download.url} download={download.name}>Download PNG</a>}
     {visibleLink && <label className="share-link">Share link<input ref={linkInput} aria-label="Share link" type="url" readOnly value={visibleLink} onFocus={event => event.currentTarget.select()} /></label>}

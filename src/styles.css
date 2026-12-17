@@ -1209,6 +1209,11 @@ button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
 .build-action-buttons button span { color:#244bea; font-weight:400; }
 .build-action-buttons button:hover { background:#dce6ff; border-color:#dce6ff; }
 .build-feedback { margin-top:22px; }
+.save-state { display:flex; align-items:center; gap:8px; margin:16px 0 0; font-size:.8125rem; line-height:1.5; }
+.save-state::before { content:''; flex:none; width:8px; height:8px; border-radius:50%; border:1.5px solid currentColor; }
+.save-state[data-state="saved"]::before { background:currentColor; }
+.save-state[data-state="changed"]::before { background:var(--orange); border-color:var(--orange); }
+.save-state + .build-feedback { margin-top:10px; }
 .local-link-note { opacity:.86; }
 .build-actions .download-png { color:#fffdf4; font-weight:700; }
 .build-actions button:focus-visible,.build-actions a:focus-visible { outline-color:#fff5bd; }

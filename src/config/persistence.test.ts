@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BUTTONS, DEFAULT_CONFIG, FINISHES, SHELLS, serializeConfig } from './config';
 import type { Configuration } from './config';
-import { getInitialBuild, makeShareUrl, MAX_SAVED_BUILD_LENGTH, readSavedBuild, SAVED_BUILD_KEY, writeSavedBuild } from './persistence';
+import { getInitialBuild, makeShareUrl, MAX_SAVED_BUILD_LENGTH, readSavedBuild, SAVED_BUILD_KEY, saveState, writeSavedBuild } from './persistence';
 import type { StorageAccess } from './persistence';
 
 const savedConfig: Configuration = { version: 2, shell: 'graphite', buttons: 'ivory', finish: 'translucent' };
@@ -170,5 +170,29 @@ describe('shared build startup and URL generation', () => {
 
   it('refuses to generate a link from invalid runtime configuration', () => {
     expect(() => makeShareUrl({ ...savedConfig, finish: 'invalid' } as unknown as Configuration, 'http://127.0.0.1:5173/')).toThrow(TypeError);
+  });
+});
+
+describe('save state', () => {
+  it('says nothing is kept when no build is saved', () => {
+    expect(saveState(DEFAULT_CONFIG, null)).toBe('none');
+  });
+
+  it('matches a saved build by its parts, not by identity', () => {
+    expect(saveState({ ...savedConfig }, savedConfig)).toBe('saved');
+  });
+
+  it('notices a change to any one part since the last save', () => {
+    expect(saveState({ ...savedConfig, shell: 'ember' }, savedConfig)).toBe('changed');
+    expect(saveState({ ...savedConfig, buttons: 'signal' }, savedConfig)).toBe('changed');
+    expect(saveState({ ...savedConfig, finish: 'solid' }, savedConfig)).toBe('changed');
+  });
+
+  it('reads as saved again right after a write', () => {
+    const { getStorage } = memoryStorage();
+    const written = writeSavedBuild(sharedConfig, getStorage);
+    const read = readSavedBuild(getStorage);
+    expect(written.status).toBe('saved');
+    expect(read.status === 'saved' ? saveState(sharedConfig, read.config) : null).toBe('saved');
   });
 });
